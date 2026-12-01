@@ -34,13 +34,11 @@ const SERVICES = [
   "Akademik Çeviri",
   "Website Çevirisi",
   "Edebi Çeviri",
-  "Simultane Çeviri",
-  "Sözlü (Ardıl) Çeviri",
 ];
 
-// 14 hizmet, doğru sırada
+// 12 hizmet, doğru sırada
 const articleCount = (html.match(/<article class="service"/g) || []).length;
-if (articleCount !== 14) fail(`<article class="service" sayısı ${articleCount}, beklenen 14`);
+if (articleCount !== 12) fail(`<article class="service" sayısı ${articleCount}, beklenen 12`);
 const found = [...html.matchAll(/<article class="service"[^>]*data-service="([^"]*)"/g)].map((m) => m[1]);
 if (JSON.stringify(found) !== JSON.stringify(SERVICES)) {
   fail("data-service değerleri veya sırası yanlış: " + JSON.stringify(found));
@@ -49,6 +47,7 @@ if (JSON.stringify(found) !== JSON.stringify(SERVICES)) {
 // Yasak ifadeler
 for (const [name, text] of [["index.html", html], ["styles.css", css], ["script.js", js]]) {
   if (/184|tebligat/i.test(text)) fail(`${name} içinde yasak ifade (184 / tebligat)`);
+  if (/simultane/i.test(text)) fail(`${name} içinde "simultane" geçiyor`);
 }
 
 // Tek h1
@@ -57,11 +56,27 @@ if (h1 !== 1) fail(`<h1 sayısı ${h1}, beklenen 1`);
 
 // Bölüm id'leri ve çapa hedefleri
 const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
-for (const id of ["hizmetler", "hakkimizda", "iletisim"]) {
+for (const id of ["sozlu-ceviri", "hizmetler", "hakkimizda", "iletisim"]) {
   if (!ids.has(id)) fail(`id="${id}" yok`);
 }
 for (const m of html.matchAll(/href="#([^"]+)"/g)) {
   if (!ids.has(m[1])) fail(`href="#${m[1]}" için hedef id yok`);
+}
+
+// Menüde sözlü çeviri bağlantısı
+if (!html.includes(`href="#sozlu-ceviri"`)) fail(`menüde href="#sozlu-ceviri" yok`);
+
+// Fotoğraf yer tutucuları doldurulmuş olmalı
+const leftovers = html.match(/{{(?:photo|alt):[^}]*}}/g) || [];
+if (leftovers.length) fail(`doldurulmamış yer tutucu: ${leftovers.length} adet (ör. ${leftovers[0]})`);
+
+// Gerçek iletişim bilgisi
+if (!/05424791494|0542 479 14 94/.test(html)) fail("telefon numarası (0542 479 14 94) html içinde yok");
+if (!html.includes("Toyak")) fail("adres (Toyak) html içinde yok");
+for (const bad of ["5XX", "firmaadi"]) {
+  for (const [name, text] of [["index.html", html], ["script.js", js]]) {
+    if (text.includes(bad)) fail(`${name} içinde yer tutucu kalmış: ${bad}`);
+  }
 }
 
 // Yedi satır etiketi, her biri kendi satırında, tam birer kez
@@ -82,7 +97,7 @@ if (cssRefs !== 1) fail(`styles.css referansı ${cssRefs}, beklenen 1`);
 if (jsRefs !== 1) fail(`script.js referansı ${jsRefs}, beklenen 1`);
 
 // Dış kaynaklar
-const allowedHosts = ["fonts.googleapis.com", "fonts.gstatic.com", "wa.me"];
+const allowedHosts = ["fonts.googleapis.com", "fonts.gstatic.com", "wa.me", "images.unsplash.com", "www.google.com", "cdn.jsdelivr.net"];
 for (const m of html.matchAll(/\b(?:href|src)="(https?:\/\/[^"]+)"/g)) {
   const host = new URL(m[1]).hostname;
   if (!allowedHosts.includes(host)) fail(`izin verilmeyen dış kaynak: ${m[1]}`);
@@ -92,5 +107,22 @@ for (const m of html.matchAll(/\b(?:href|src)="(https?:\/\/[^"]+)"/g)) {
 for (const m of html.matchAll(/<span\b[^>]*\bdir="rtl"[^>]*>/g)) {
   if (!/\blang="[^"]+"/.test(m[0])) fail(`dir="rtl" span'inde lang yok: ${m[0]}`);
 }
+
+// Geri bildirim 2: ikon rozetleri, sözlü çeviri ikonları, bayraklar, iletişim paneli
+for (const cls of ["service__badge", "oral__icon", "service__icon"]) {
+  if (html.includes(cls) || css.includes(cls)) fail(`${cls} hâlâ geçiyor`);
+}
+if (html.includes("TR ⇄")) fail('html içinde "TR ⇄" metni kalmış');
+const pairs = [...html.matchAll(/<span class="service__pair"[^>]*>([\s\S]*?)<\/span>\s*<\/span>/g)];
+const pairCount = (html.match(/class="service__pair"/g) || []).length;
+if (pairCount !== 12 || pairs.length !== 12) fail(`service__pair sayısı ${pairCount}/${pairs.length}, beklenen 12`);
+for (const m of pairs) {
+  const flags = [...m[0].matchAll(/class="fi fi-([a-z]{2})"/g)].map((x) => x[1]);
+  if (flags.length !== 2) fail(`service__pair içinde ${flags.length} bayrak, beklenen 2: ${m[0]}`);
+  else if (flags[0] !== "tr") fail(`ilk bayrak fi-tr değil: ${m[0]}`);
+  if (!/aria-label="[^"]+"/.test(m[0])) fail(`service__pair aria-label yok: ${m[0]}`);
+}
+if (/class="hours"/.test(html)) fail('class="hours" html içinde var');
+if (!html.includes("contact__panel")) fail("contact__panel yok");
 
 if (!process.exitCode) console.log("OK");

@@ -1,11 +1,11 @@
 // Firma bilgileri tek yerden: yalnızca bu nesneyi düzenleyin.
 const SITE = {
-  brand: "Firma Adı",
-  phoneDisplay: "0 (5XX) XXX XX XX",
-  phoneTel: "+905000000000",
-  whatsapp: "905000000000",
-  email: "info@firmaadi.com.tr",
-  address: "Adres bilgisi eklenecek",
+  brand: "Gelişim Tercüme",
+  phoneDisplay: "0542 479 14 94",
+  phoneTel: "+905424791494",
+  whatsapp: "905424791494",
+  email: "",
+  address: "Şirinevler Mah., Toyak İş Merkezi, Kat 4 No: 407, Bahçelievler / İstanbul",
 };
 
 (() => {
@@ -33,11 +33,12 @@ const SITE = {
       el.rel = "noopener";
     });
 
+    // E-posta verilmediyse kart gizlenir.
+    all("[data-email-card]").forEach((el) => (el.hidden = !SITE.email));
     all("[data-email]").forEach((el) => {
       el.textContent = SITE.email;
       if (el.tagName === "A") el.href = "mailto:" + SITE.email;
     });
-    all("a[data-mailto]").forEach((el) => (el.href = "mailto:" + SITE.email));
     all("[data-address]").forEach((el) => (el.textContent = SITE.address));
   }
 

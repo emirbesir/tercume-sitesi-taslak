@@ -1,2 +1,4 @@
 # Tasarım notları ve plan yerelde kalır
 docs/
+# Yerel önizleme ayarı
+.claude/
