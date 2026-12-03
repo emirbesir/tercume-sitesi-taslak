@@ -182,6 +182,6 @@ else {
     fail("JSON-LD JSON.parse hatası: " + e.message);
   }
 }
-if (!html.includes('<meta name="robots" content="noindex, nofollow">')) fail("noindex meta yok");
+if (/noindex|nofollow/i.test(html)) fail("noindex/nofollow kaldı; site yayında, arama motorları indekslemeli");
 
 if (!process.exitCode) console.log("OK");
