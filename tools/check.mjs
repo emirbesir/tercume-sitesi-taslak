@@ -1,5 +1,5 @@
 // Yapı testi: site/ dosyalarını bağımlılıksız denetler.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -89,7 +89,7 @@ for (const tag of ["<!doctype html>", '<html lang="tr">', "<head>", "</head>", "
 // Satır içi stil/script yok; tam birer referans
 if (/<style[\s>]/i.test(html)) fail("index.html içinde <style var");
 for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-  if (m[2].trim() !== "") fail("index.html içinde satır içi <script> gövdesi var");
+  if (m[2].trim() !== "" && !/type="application\/ld\+json"/.test(m[1])) fail("index.html içinde satır içi <script> gövdesi var");
 }
 const cssRefs = (html.match(/href="styles\.css"/g) || []).length;
 const jsRefs = (html.match(/src="script\.js"/g) || []).length;
@@ -97,7 +97,7 @@ if (cssRefs !== 1) fail(`styles.css referansı ${cssRefs}, beklenen 1`);
 if (jsRefs !== 1) fail(`script.js referansı ${jsRefs}, beklenen 1`);
 
 // Dış kaynaklar
-const allowedHosts = ["fonts.googleapis.com", "fonts.gstatic.com", "wa.me", "images.unsplash.com", "www.google.com", "cdn.jsdelivr.net"];
+const allowedHosts = ["fonts.googleapis.com", "fonts.gstatic.com", "wa.me", "gelisimtercume.com.tr", "www.google.com", "cdn.jsdelivr.net"];
 for (const m of html.matchAll(/\b(?:href|src)="(https?:\/\/[^"]+)"/g)) {
   const host = new URL(m[1]).hostname;
   if (!allowedHosts.includes(host)) fail(`izin verilmeyen dış kaynak: ${m[1]}`);
@@ -127,8 +127,9 @@ if (!html.includes("contact__panel")) fail("contact__panel yok");
 
 // Geri bildirim 3: ad, şerit, kartvizit, sözlü çeviri
 const NAME = "Alp Erdoğan RODOPLU";
-const nameCount = html.split(NAME).length - 1;
-const nameTagged = (html.match(new RegExp("<[^>]* data-person[^>]*>" + NAME, "g")) || []).length;
+const htmlNoLd = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, "");
+const nameCount = htmlNoLd.split(NAME).length - 1;
+const nameTagged = (htmlNoLd.match(new RegExp("<[^>]* data-person[^>]*>" + NAME, "g")) || []).length;
 if (nameCount < 3) fail(`"${NAME}" ${nameCount} kez geçiyor, en az 3 beklenen`);
 if (nameTagged !== nameCount) fail(`"${NAME}" geçen ${nameCount} yerin yalnızca ${nameTagged} tanesi data-person taşıyor`);
 if (!js.includes(`person: "${NAME}"`)) fail("script.js SITE.person eksik veya ad yanlış");
@@ -146,6 +147,41 @@ if (!hero.includes("maps/search/?api=1")) fail("giriş bölümünde maps/search/
 const tiles = (html.match(/class="oral__tile"/g) || []).length;
 if (tiles !== 12) fail(`oral__tile sayısı ${tiles}, beklenen 12`);
 if (html.includes("photo-1742112125567")) fail("eski sözlü çeviri fotoğrafı hâlâ var");
-if (!html.includes("photo-1714974528737-3e6c7e4d11af")) fail("yeni sözlü çeviri fotoğrafı yok");
+// Yayın hazırlığı
+const SITE = "https://gelisimtercume.com.tr/";
+const onDisk = (p) => existsSync(join(root, "site", p));
+if (!/<title>[^<]*Şirinevler[^<]*<\/title>/.test(html)) fail("<title> içinde Şirinevler yok");
+if (html.includes("images.unsplash.com")) fail("images.unsplash.com html içinde geçiyor");
+const imgSrcs = [...html.matchAll(/<img\b[^>]*\bsrc="([^"]*)"/g)].map((m) => m[1]);
+if (imgSrcs.length !== 13) fail(`<img> sayısı ${imgSrcs.length}, beklenen 13`);
+for (const s of imgSrcs) {
+  if (/^(?:[a-z]+:)?\/\//i.test(s) || s.startsWith("/")) fail(`<img src> göreli değil: ${s}`);
+  else if (!onDisk(s)) fail(`<img src> diskte yok: site/${s}`);
+}
+if (!/<link rel="canonical" href="https:\/\/gelisimtercume\.com\.tr\/">/.test(html)) fail("link[rel=canonical] yok veya yanlış");
+const og = (p) => (html.match(new RegExp(`<meta property="${p}" content="([^"]*)"`)) || [])[1];
+for (const p of ["og:title", "og:description", "og:url", "og:type", "og:locale", "og:image"]) {
+  if (!og(p)) fail(`meta ${p} yok`);
+}
+if (og("og:image") && !og("og:image").startsWith(SITE)) fail("og:image kanonik adresle başlamıyor");
+if (og("og:url") && !og("og:url").startsWith(SITE)) fail("og:url kanonik adresle başlamıyor");
+if (!onDisk("og.png")) fail("site/og.png yok");
+for (const f of ["favicon-32.png", "apple-touch-icon.png", "robots.txt", "sitemap.xml"]) {
+  if (!onDisk(f)) fail(`site/${f} yok`);
+}
+if (!/<link rel="icon"[^>]*href="favicon-32\.png"/.test(html)) fail("favicon-32.png linki yok");
+if (!/<link rel="apple-touch-icon"[^>]*href="apple-touch-icon\.png"/.test(html)) fail("apple-touch-icon linki yok");
+const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+if (ld.length !== 1) fail(`JSON-LD sayısı ${ld.length}, beklenen 1`);
+else {
+  try {
+    const j = JSON.parse(ld[0][1]);
+    if (j["@type"] !== "ProfessionalService") fail("JSON-LD @type ProfessionalService değil");
+    if (j.telephone !== "+90-542-479-14-94") fail("JSON-LD telephone yanlış");
+  } catch (e) {
+    fail("JSON-LD JSON.parse hatası: " + e.message);
+  }
+}
+if (!html.includes('<meta name="robots" content="noindex, nofollow">')) fail("noindex meta yok");
 
 if (!process.exitCode) console.log("OK");

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>icon</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+<style>
+  :root { --ink:#0A3F30; --lime:#DDF57A; --mint:#12CFA0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: transparent; overflow: hidden; }
+  /* ?s=32 veya ?s=180 ile boyut seçilir; her şey --s'e göre ölçeklenir */
+  .icon { position: relative; width: var(--s); height: var(--s); border-radius: calc(var(--s) * 0.22); background: var(--ink); overflow: hidden; }
+  .g { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-bottom: calc(var(--s) * 0.1); font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: calc(var(--s) * 0.78); line-height: 1; color: var(--lime); }
+  .dot { position: absolute; right: calc(var(--s) * 0.15); bottom: calc(var(--s) * 0.15); width: calc(var(--s) * 0.16); height: calc(var(--s) * 0.16); border-radius: 50%; background: var(--mint); }
+</style>
+</head>
+<body>
+  <div class="icon" id="i"><span class="g">g</span><i class="dot"></i></div>
+  <script>
+    const s = new URLSearchParams(location.search).get("s") || "180";
+    document.documentElement.style.setProperty("--s", s + "px");
+  </script>
+</body>
+</html>
