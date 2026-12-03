@@ -125,4 +125,27 @@ for (const m of pairs) {
 if (/class="hours"/.test(html)) fail('class="hours" html içinde var');
 if (!html.includes("contact__panel")) fail("contact__panel yok");
 
+// Geri bildirim 3: ad, şerit, kartvizit, sözlü çeviri
+const NAME = "Alp Erdoğan RODOPLU";
+const nameCount = html.split(NAME).length - 1;
+const nameTagged = (html.match(new RegExp("<[^>]* data-person[^>]*>" + NAME, "g")) || []).length;
+if (nameCount < 3) fail(`"${NAME}" ${nameCount} kez geçiyor, en az 3 beklenen`);
+if (nameTagged !== nameCount) fail(`"${NAME}" geçen ${nameCount} yerin yalnızca ${nameTagged} tanesi data-person taşıyor`);
+if (!js.includes(`person: "${NAME}"`)) fail("script.js SITE.person eksik veya ad yanlış");
+if (!js.includes("[data-person]")) fail("script.js [data-person] alanlarını doldurmuyor");
+for (const cls of ["topbar__strip", "hero__card", "hero__map-link"]) {
+  if (!html.includes(cls)) fail(`html içinde ${cls} yok`);
+}
+if (html.includes("hero__actions") || css.includes("hero__actions")) fail("hero__actions hâlâ geçiyor");
+const heroStart = html.indexOf('id="top"');
+const heroEnd = html.indexOf('class="langs"');
+const hero = html.slice(heroStart, heroEnd);
+if (heroStart < 0 || heroEnd < heroStart) fail("giriş bölümü sınırları bulunamadı");
+if (!hero.includes("data-address")) fail("giriş bölümünde data-address yok");
+if (!hero.includes("maps/search/?api=1")) fail("giriş bölümünde maps/search/?api=1 yok");
+const tiles = (html.match(/class="oral__tile"/g) || []).length;
+if (tiles !== 12) fail(`oral__tile sayısı ${tiles}, beklenen 12`);
+if (html.includes("photo-1742112125567")) fail("eski sözlü çeviri fotoğrafı hâlâ var");
+if (!html.includes("photo-1714974528737-3e6c7e4d11af")) fail("yeni sözlü çeviri fotoğrafı yok");
+
 if (!process.exitCode) console.log("OK");

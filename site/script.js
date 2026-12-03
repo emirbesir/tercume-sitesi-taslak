@@ -1,6 +1,7 @@
 // Firma bilgileri tek yerden: yalnızca bu nesneyi düzenleyin.
 const SITE = {
   brand: "Gelişim Tercüme",
+  person: "Alp Erdoğan RODOPLU",
   phoneDisplay: "0542 479 14 94",
   phoneTel: "+905424791494",
   whatsapp: "905424791494",
@@ -16,6 +17,7 @@ const SITE = {
 
   function fillSite() {
     all("[data-brand]").forEach((el) => (el.textContent = SITE.brand));
+    all("[data-person]").forEach((el) => (el.textContent = SITE.person));
     all("[data-phone]").forEach((el) => (el.textContent = SITE.phoneDisplay));
     all("a[data-tel]").forEach((el) => (el.href = "tel:" + SITE.phoneTel));
 
