@@ -372,30 +372,41 @@ svg {
 
 .brand {
   display: inline-flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   flex: none;
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 1.85rem;
   white-space: nowrap;
   text-decoration: none;
   color: var(--ink);
 }
 
-.brand__type {
-  margin-left: 0.3em;
+.brand__name {
+  display: block;
+  font-family: "Fraunces", Georgia, serif;
   font-weight: 600;
-  color: var(--muted);
+  line-height: 1;
+  letter-spacing: -0.005em;
 }
 
-.brand__dot {
-  width: 10px;
-  height: 10px;
-  margin-top: 6px;
-  margin-left: 8px;
-  border-radius: 50%;
-  background: var(--mint);
+.brand__name::after {
+  content: "";
+  display: block;
+  height: max(2px, 0.055em);
+  margin: 0.22em 0 0.2em;
+  background: var(--sun);
+}
+
+.brand__type {
+  display: block;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.45em;
+  line-height: 1;
+  letter-spacing: 0.3em;
+  text-align: justify;
+  text-align-last: justify;
+  text-justify: inter-character;
 }
 
 .nav {
@@ -527,13 +538,7 @@ svg {
   }
 
   .brand {
-    font-size: 1.3rem;
-  }
-
-  .brand__dot {
-    width: 8px;
-    height: 8px;
-    margin-left: 6px;
+    font-size: 1.65rem;
   }
 
   .btn--sm {
@@ -552,7 +557,7 @@ svg {
   }
 
   .brand {
-    font-size: 1.15rem;
+    font-size: 1.5rem;
   }
 
   .topbar__call {
@@ -1935,8 +1940,12 @@ svg {
   color: var(--surface);
 }
 
+.brand--light .brand__name {
+  color: #fff;
+}
+
 .brand--light .brand__type {
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--lime);
 }
 
 .footer__info {

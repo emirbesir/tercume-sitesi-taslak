@@ -184,4 +184,16 @@ else {
 }
 if (/noindex|nofollow/i.test(html)) fail("noindex/nofollow kaldı; site yayında, arama motorları indekslemeli");
 
+// Logo: Fraunces alt kümesi + tek tip marka bağlantısı
+const frLinks = [...html.matchAll(/<link rel="stylesheet" href="([^"]*family=Fraunces[^"]*)"/g)];
+if (frLinks.length !== 1 || !/[?&]text=/.test(frLinks[0][1])) fail("Fraunces için text= alt kümeli tek stylesheet bağlantısı yok");
+const brands = [...html.matchAll(/<a class="brand[^"]*"[^>]*>[\s\S]*?<\/a>/g)];
+if (brands.length !== 2) fail(`class="brand" bağlantı sayısı ${brands.length}, beklenen 2`);
+for (const b of brands) {
+  if (!b[0].includes('<span class="brand__name">Gelişim</span>')) fail("brand__name Gelişim yok");
+  if (!b[0].includes('<span class="brand__type">TERCÜME</span>')) fail("brand__type TERCÜME yok");
+}
+if (html.includes("brand__dot") || css.includes("brand__dot")) fail("brand__dot kaldı");
+if (!/\.brand__name\s*\{[^}]*Fraunces/.test(css)) fail(".brand__name kuralı Fraunces içermiyor");
+
 if (!process.exitCode) console.log("OK");
