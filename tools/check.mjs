@@ -73,6 +73,9 @@ if (leftovers.length) fail(`doldurulmamış yer tutucu: ${leftovers.length} adet
 // Gerçek iletişim bilgisi
 if (!/05512421494|0551 242 14 94/.test(html)) fail("telefon numarası (0551 242 14 94) html içinde yok");
 if (!html.includes("Toyak")) fail("adres (Toyak) html içinde yok");
+const ADDR = "Şirinevler Mah., Meriç Sk., Toyak İş Merkezi, Kat: 4 İç Kapı No: 407, Bahçelievler, İstanbul";
+if ((html.match(/data-address>([^<]*)</g) || []).some((m) => !m.includes(ADDR))) fail("görünen adres WhatsApp/Google adresiyle aynı değil");
+if (!js.includes(ADDR)) fail("script.js adresi WhatsApp/Google adresiyle aynı değil");
 for (const bad of ["5XX", "firmaadi"]) {
   for (const [name, text] of [["index.html", html], ["script.js", js]]) {
     if (text.includes(bad)) fail(`${name} içinde yer tutucu kalmış: ${bad}`);

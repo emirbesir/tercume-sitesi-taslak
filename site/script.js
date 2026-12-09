@@ -6,7 +6,7 @@ const SITE = {
   phoneTel: "+905512421494",
   whatsapp: "905512421494",
   email: "",
-  address: "Şirinevler Mah., Toyak İş Merkezi, Kat 4 No: 407, Bahçelievler / İstanbul",
+  address: "Şirinevler Mah., Meriç Sk., Toyak İş Merkezi, Kat: 4 İç Kapı No: 407, Bahçelievler, İstanbul",
 };
 
 (() => {
