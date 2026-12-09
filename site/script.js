@@ -2,9 +2,9 @@
 const SITE = {
   brand: "Gelişim Tercüme",
   person: "Alp Erdoğan RODOPLU",
-  phoneDisplay: "0542 479 14 94",
-  phoneTel: "+905424791494",
-  whatsapp: "905424791494",
+  phoneDisplay: "0551 242 14 94",
+  phoneTel: "+905512421494",
+  whatsapp: "905512421494",
   email: "",
   address: "Şirinevler Mah., Toyak İş Merkezi, Kat 4 No: 407, Bahçelievler / İstanbul",
 };

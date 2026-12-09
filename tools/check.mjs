@@ -71,7 +71,7 @@ const leftovers = html.match(/{{(?:photo|alt):[^}]*}}/g) || [];
 if (leftovers.length) fail(`doldurulmamış yer tutucu: ${leftovers.length} adet (ör. ${leftovers[0]})`);
 
 // Gerçek iletişim bilgisi
-if (!/05424791494|0542 479 14 94/.test(html)) fail("telefon numarası (0542 479 14 94) html içinde yok");
+if (!/05512421494|0551 242 14 94/.test(html)) fail("telefon numarası (0551 242 14 94) html içinde yok");
 if (!html.includes("Toyak")) fail("adres (Toyak) html içinde yok");
 for (const bad of ["5XX", "firmaadi"]) {
   for (const [name, text] of [["index.html", html], ["script.js", js]]) {
@@ -177,7 +177,7 @@ else {
   try {
     const j = JSON.parse(ld[0][1]);
     if (j["@type"] !== "ProfessionalService") fail("JSON-LD @type ProfessionalService değil");
-    if (j.telephone !== "+90-542-479-14-94") fail("JSON-LD telephone yanlış");
+    if (j.telephone !== "+90-551-242-14-94") fail("JSON-LD telephone yanlış");
   } catch (e) {
     fail("JSON-LD JSON.parse hatası: " + e.message);
   }
